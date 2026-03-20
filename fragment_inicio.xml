@@ -1,0 +1,58 @@
+package ui;
+
+import android.view.LayoutInflater;
+import android.view.ViewGroup;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+import com.bumptech.glide.Glide;
+import com.example.proyectoenero.databinding.ItemActorBinding;
+import data.Actor;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ActorAdapter extends RecyclerView.Adapter<ActorAdapter.ActorViewHolder> {
+    private List<Actor> lista = new ArrayList<>();
+    private final OnActorClickListener listener;
+
+    public interface OnActorClickListener { void onActorClick(Actor actor); }
+
+    public ActorAdapter(OnActorClickListener listener) { this.listener = listener; }
+
+    public void setLista(List<Actor> lista) {
+        this.lista = lista;
+        notifyDataSetChanged();
+    }
+
+    @NonNull @Override
+    public ActorViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        // Inflamos con ViewBinding
+        ItemActorBinding binding = ItemActorBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        return new ActorViewHolder(binding);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ActorViewHolder holder, int position) {
+        Actor actor = lista.get(position);
+        holder.binding.txtNombreActor.setText(actor.getName());
+
+        if (actor.getProfilePath() != null) {
+            Glide.with(holder.itemView.getContext())
+                    .load("https://image.tmdb.org/t/p/w200" + actor.getProfilePath())
+                    .into(holder.binding.imgActor);
+        } else {
+            holder.binding.imgActor.setImageResource(android.R.color.darker_gray);
+        }
+
+        holder.itemView.setOnClickListener(v -> listener.onActorClick(actor));
+    }
+
+    @Override public int getItemCount() { return lista != null ? lista.size() : 0; }
+
+    static class ActorViewHolder extends RecyclerView.ViewHolder {
+        ItemActorBinding binding;
+        public ActorViewHolder(@NonNull ItemActorBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+        }
+    }
+}

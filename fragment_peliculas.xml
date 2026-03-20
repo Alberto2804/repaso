@@ -1,0 +1,62 @@
+package ui; // Comprueba tu paquete
+
+import android.view.LayoutInflater;
+import android.view.ViewGroup;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+import com.bumptech.glide.Glide;
+import com.example.proyectoenero.databinding.ItemActorFavoritoBinding;
+import FireStore.ActorFavorito;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ActorFavoritoAdapter extends RecyclerView.Adapter<ActorFavoritoAdapter.FavViewHolder> {
+    private List<ActorFavorito> lista = new ArrayList<>();
+    private final OnActorFavClickListener listener;
+
+    public interface OnActorFavClickListener {
+        void onEliminarClick(ActorFavorito actor);
+        void onItemClick(ActorFavorito actor);
+    }
+
+    public ActorFavoritoAdapter(OnActorFavClickListener listener) { this.listener = listener; }
+
+    public void setLista(List<ActorFavorito> lista) {
+        this.lista = lista;
+        notifyDataSetChanged();
+    }
+
+    @NonNull @Override
+    public FavViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        ItemActorFavoritoBinding binding = ItemActorFavoritoBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        return new FavViewHolder(binding);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull FavViewHolder holder, int position) {
+        ActorFavorito actor = lista.get(position);
+        holder.binding.txtNombreActorFav.setText(actor.getNombre());
+
+        if (actor.getProfilePath() != null) {
+            Glide.with(holder.itemView.getContext())
+                    .load("https://image.tmdb.org/t/p/w200" + actor.getProfilePath())
+                    .into(holder.binding.imgActorFav);
+        } else {
+            holder.binding.imgActorFav.setImageResource(android.R.color.darker_gray);
+        }
+
+        holder.binding.btnEliminarFav.setOnClickListener(v -> listener.onEliminarClick(actor));
+
+        holder.itemView.setOnClickListener(v -> listener.onItemClick(actor));
+    }
+
+    @Override public int getItemCount() { return lista != null ? lista.size() : 0; }
+
+    static class FavViewHolder extends RecyclerView.ViewHolder {
+        ItemActorFavoritoBinding binding;
+        public FavViewHolder(@NonNull ItemActorFavoritoBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+        }
+    }
+}
